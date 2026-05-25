@@ -1,0 +1,52 @@
+State,District,Sector,Sub_Sector,Stakeholder,Stakeholder_Type,Total_Demand,Submitted_Demand,Candidates_Enrolled,Candidates_Trained,Candidates_Certified,Candidates_Placed,Status,Submission_Date
+Uttar Pradesh,Lucknow,Construction,Building Construction,UP SSDM,State Mission,18200,18200,15400,14200,12800,9600,Submitted,2026-04-01
+Uttar Pradesh,Kanpur,Apparel,Garments,CII,Industry Body,9800,9800,8200,7800,7100,5400,Submitted,2026-04-02
+Uttar Pradesh,Agra,Retail,General Retail,Min. of Rural Dev.,Central Ministry,12500,12500,10200,9800,8900,6700,Submitted,2026-04-01
+Uttar Pradesh,Varanasi,Healthcare,Allied Health,Construction SSC,Skill Council,7400,7400,6100,5800,5200,3900,Submitted,2026-04-03
+Uttar Pradesh,Meerut,Electronics,Consumer Electronics,L&T Construction,Industry Partner,6100,6100,5200,4900,4400,3300,Submitted,2026-04-02
+Rajasthan,Jaipur,Construction,Road Construction,Rajasthan SSDM,State Mission,14500,14500,12300,11400,10200,7700,Submitted,2026-04-04
+Rajasthan,Jodhpur,Logistics,Warehousing,FICCI,Industry Body,5600,0,0,0,0,0,Pending,
+Rajasthan,Udaipur,Apparel,Handicrafts,Sector SSC,Skill Council,4200,4200,3600,3400,3000,2200,Submitted,2026-04-05
+Rajasthan,Kota,Healthcare,Nursing,Min. of Skill Dev.,Central Ministry,3800,3800,3200,3000,2700,2000,Submitted,2026-04-04
+Bihar,Patna,Construction,Civil Works,Bihar SSDM,State Mission,11200,11200,9400,8700,7800,5800,Submitted,2026-04-06
+Bihar,Gaya,Apparel,Knitwear,CII Bihar,Industry Body,3400,0,0,0,0,0,Pending,
+Bihar,Muzaffarpur,Agriculture,Food Processing,NSDC,Industry Partner,2900,2900,2400,2200,1900,1400,Submitted,2026-04-07
+Bihar,Bhagalpur,Electronics,Repair & Maintenance,Electronics SSC,Skill Council,2100,2100,1800,1600,1400,1000,Submitted,2026-04-06
+Maharashtra,Mumbai,IT-ITeS,Software Development,Maharashtra SSDM,State Mission,16800,0,0,0,0,0,Pending,
+Maharashtra,Pune,Electronics,Manufacturing,NASSCOM,Industry Body,8900,8900,7500,7200,6500,4900,Submitted,2026-04-03
+Maharashtra,Nagpur,Construction,Infrastructure,L&T Construction,Industry Partner,7200,7200,6000,5600,5000,3700,Submitted,2026-04-04
+Maharashtra,Nashik,Apparel,Textile,Textile SSC,Skill Council,4500,4500,3800,3600,3200,2400,Submitted,2026-04-05
+Maharashtra,Aurangabad,Logistics,Transport,CII Maharashtra,Industry Body,3700,3700,3100,2900,2600,1900,Submitted,2026-04-06
+Madhya Pradesh,Bhopal,Construction,Plumbing,MP SSDM,State Mission,9600,9600,8100,7500,6700,5000,Submitted,2026-04-07
+Madhya Pradesh,Indore,Retail,E-Commerce,FICCI MP,Industry Body,5100,5100,4300,4100,3600,2700,Submitted,2026-04-08
+Madhya Pradesh,Gwalior,Healthcare,Pharmacy,Health SSC,Skill Council,3300,3300,2800,2600,2300,1700,Submitted,2026-04-07
+Madhya Pradesh,Jabalpur,Agriculture,Horticulture,NABARD,Central Ministry,2700,0,0,0,0,0,Pending,
+Gujarat,Ahmedabad,IT-ITeS,BPO,Gujarat SSDM,State Mission,13400,13400,11200,10600,9500,7100,Submitted,2026-04-03
+Gujarat,Surat,Apparel,Diamond Processing,CII Gujarat,Industry Body,7800,7800,6600,6200,5600,4200,Submitted,2026-04-04
+Gujarat,Vadodara,Construction,Electrical,Electronics SSC,Skill Council,5400,5400,4600,4300,3800,2900,Submitted,2026-04-05
+Gujarat,Rajkot,Logistics,Freight,Logistics SSC,Skill Council,3900,3900,3300,3100,2700,2000,Submitted,2026-04-06
+Tamil Nadu,Chennai,IT-ITeS,Software Testing,TN SSDM,State Mission,15600,15600,13100,12400,11100,8400,Submitted,2026-04-02
+Tamil Nadu,Coimbatore,Apparel,Spinning & Weaving,Textile SSC,Skill Council,6700,6700,5700,5300,4800,3600,Submitted,2026-04-03
+Tamil Nadu,Madurai,Construction,Masonry,CII TN,Industry Body,4800,4800,4000,3800,3400,2500,Submitted,2026-04-04
+Tamil Nadu,Trichy,Healthcare,GNM Nursing,Health SSC,Skill Council,3600,3600,3000,2800,2500,1900,Submitted,2026-04-05
+Telangana,Hyderabad,IT-ITeS,Cybersecurity,Telangana SSDM,State Mission,18200,18200,15300,14600,13100,9800,Submitted,2026-04-01
+Telangana,Warangal,Construction,Carpentry,L&T Construction,Industry Partner,4300,4300,3600,3400,3000,2200,Submitted,2026-04-02
+Telangana,Nizamabad,Agriculture,Agri-Produce,NABARD,Central Ministry,2600,2600,2200,2000,1800,1300,Submitted,2026-04-03
+Karnataka,Bangalore,IT-ITeS,AI & ML,Karnataka SSDM,State Mission,17400,17400,14600,13900,12500,9400,Submitted,2026-04-02
+Karnataka,Mysore,Apparel,Silk Weaving,Textile SSC,Skill Council,5200,5200,4400,4100,3700,2700,Submitted,2026-04-03
+Karnataka,Hubli,Logistics,Cold Chain,Logistics SSC,Skill Council,3100,3100,2600,2400,2100,1600,Submitted,2026-04-04
+Karnataka,Belgaum,Construction,Fabrication,CII Karnataka,Industry Body,4100,4100,3400,3200,2900,2100,Submitted,2026-04-05
+West Bengal,Kolkata,Construction,Scaffolding,WB SSDM,State Mission,10800,10800,9100,8500,7600,5700,Submitted,2026-04-05
+West Bengal,Howrah,Apparel,Handloom,Textile SSC,Skill Council,4900,4900,4100,3900,3500,2600,Submitted,2026-04-06
+West Bengal,Durgapur,Electronics,Solar Energy,NSDC,Industry Partner,3200,0,0,0,0,0,Pending,
+West Bengal,Siliguri,Logistics,Last Mile Delivery,CII WB,Industry Body,2800,2800,2300,2100,1900,1400,Submitted,2026-04-07
+Andhra Pradesh,Vijayawada,IT-ITeS,Data Analytics,AP SSDM,State Mission,12300,12300,10300,9800,8800,6600,Submitted,2026-04-04
+Andhra Pradesh,Visakhapatnam,Construction,Marine,CII AP,Industry Body,5800,5800,4900,4600,4100,3100,Submitted,2026-04-05
+Andhra Pradesh,Tirupati,Healthcare,Physiotherapy,Health SSC,Skill Council,3400,3400,2900,2700,2400,1800,Submitted,2026-04-06
+Punjab,Chandigarh,Construction,Painting,Punjab SSDM,State Mission,8900,8900,7500,7100,6400,4800,Submitted,2026-04-06
+Punjab,Ludhiana,Apparel,Knitting,Textile SSC,Skill Council,5700,5700,4800,4500,4000,3000,Submitted,2026-04-07
+Punjab,Amritsar,Retail,Tourism,CII Punjab,Industry Body,3500,0,0,0,0,0,Pending,
+Haryana,Gurgaon,IT-ITeS,Digital Marketing,Haryana SSDM,State Mission,11200,11200,9400,8900,8000,6000,Submitted,2026-04-03
+Haryana,Faridabad,Construction,Welding,L&T Construction,Industry Partner,4600,4600,3900,3600,3200,2400,Submitted,2026-04-04
+Haryana,Hisar,Agriculture,Dairy Farming,NABARD,Central Ministry,2300,2300,1900,1800,1600,1200,Submitted,2026-04-05
+Rajasthan,Bikaner,Retail,Handicraft Retail,FICCI,Industry Body,2800,2800,2400,2200,2000,1500,Submitted,2026-04-08

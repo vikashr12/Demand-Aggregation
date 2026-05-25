@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demand Aggregation Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --primary: #1565a0;
+  --primary-dark: #0d47a1;
+  --primary-light: #4a90c4;
+  --primary-xlight: #e8f4fd;
+  --green: #2e7d32;
+  --green-light: #43a047;
+  --green-xlight: #e8f5e9;
+  --amber: #e65100;
+  --amber-light: #fff3e0;
+  --teal: #00695c;
+  --teal-light: #e0f2f1;
+  --card-bg: #ffffff;
+  --surface: #f4f8fc;
+  --border: #d0e4f5;
+  --text-main: #1a2a3a;
+  --text-sub: #4a6070;
+  --text-muted: #8099aa;
+  --shadow: 0 2px 12px rgba(21,101,160,0.10);
+  --radius: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--surface);
+  color: var(--text-main);
+  min-height: 100vh;
+}
+
+
+header {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--primary-light) 100%);
+  padding: 18px 32px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 3px 16px rgba(13,71,161,0.25);
+}
+header h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.55rem; color: #fff; letter-spacing: 0.01em;
+}
+header h1 span { color: #90caf9; font-size: 1rem; font-family:'DM Sans',sans-serif; font-weight:400; display:block; }
+.header-badge {
+  background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 20px; padding: 6px 16px; color: #fff; font-size: 0.78rem; font-weight: 500;
+}
+
+.filters-bar {
+  background: #fff; border-bottom: 1px solid var(--border);
+  padding: 12px 32px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+}
+.filter-group { display: flex; align-items: center; gap: 6px; }
+.filter-group label { font-size: 0.75rem; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+select {
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px;
+  font-family: 'DM Sans', sans-serif; font-size: 0.82rem; color: var(--text-main);
+  background: var(--surface); cursor: pointer; min-width: 140px;
+  outline: none; transition: border 0.2s;
+}
+select:focus { border-color: var(--primary-light); }
+.btn {
+  padding: 6px 16px; border-radius: 6px; font-family: 'DM Sans',sans-serif;
+  font-size: 0.82rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+.btn-outline:hover { background: var(--primary-xlight); }
+.file-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border: 1px dashed var(--primary-light); border-radius: 6px;
+  font-size: 0.82rem; font-weight: 600; color: var(--primary); cursor: pointer;
+  background: var(--primary-xlight); transition: all 0.2s;
+}
+.file-label:hover { background: #d0e8f8; }
+#csvFile { display: none; }
+
+
+.main { padding: 24px 32px; max-width: 1600px; margin: 0 auto; }
+
+
+.view-toggle {
+  display: flex; gap: 0; margin-bottom: 20px;
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden; width: fit-content;
+}
+.view-btn {
+  padding: 7px 20px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  border: none; background: #fff; color: var(--text-sub); transition: all 0.2s;
+}
+.view-btn.active { background: var(--primary); color: #fff; }
+
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.kpi-card {
+  background: var(--card-bg); border-radius: var(--radius); padding: 18px 20px;
+  border-left: 4px solid var(--primary); box-shadow: var(--shadow);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(21,101,160,0.14); }
+.kpi-card.green { border-left-color: var(--green); }
+.kpi-card.teal  { border-left-color: var(--teal); }
+.kpi-card.amber { border-left-color: var(--amber); }
+.kpi-card.red   { border-left-color: #c62828; }
+.kpi-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 6px; }
+.kpi-value { font-size: 1.6rem; font-weight: 700; color: var(--primary); line-height: 1; }
+.kpi-card.green .kpi-value { color: var(--green); }
+.kpi-card.teal  .kpi-value { color: var(--teal); }
+.kpi-card.amber .kpi-value { color: var(--amber); }
+.kpi-card.red   .kpi-value { color: #c62828; }
+.kpi-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; }
+
+
+.section-title {
+  font-size: 0.88rem; font-weight: 700; color: var(--primary-dark);
+  text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px;
+  padding-bottom: 6px; border-bottom: 2px solid var(--border);
+}
+
+
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+.chart-card {
+  background: var(--card-bg); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); min-height: 280px;
+}
+.chart-card.full { grid-column: 1 / -1; }
+.chart-card canvas { max-height: 220px; }
+
+
+.table-card {
+  background: var(--card-bg); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); margin-bottom: 24px; overflow: auto;
+}
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.data-table thead th {
+  background: var(--primary); color: #fff; font-weight: 600; padding: 10px 12px;
+  text-align: left; white-space: nowrap; position: sticky; top: 0;
+}
+.data-table thead th:first-child { border-radius: 6px 0 0 0; }
+.data-table thead th:last-child  { border-radius: 0 6px 0 0; }
+.data-table tbody tr:nth-child(even) { background: var(--primary-xlight); }
+.data-table tbody tr:hover { background: #c9e3f5; }
+.data-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.badge {
+  display: inline-block; padding: 2px 10px; border-radius: 12px;
+  font-size: 0.72rem; font-weight: 700;
+}
+.badge-green { background: var(--green-xlight); color: var(--green); }
+.badge-amber { background: var(--amber-light); color: var(--amber); }
+.badge-red   { background: #ffebee; color: #c62828; }
+
+*.empty { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 0.9rem; }
+
+
+.pagination { display: flex; gap: 6px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+.page-btn {
+  padding: 4px 10px; border: 1px solid var(--border); border-radius: 4px;
+  font-size: 0.78rem; cursor: pointer; background: #fff; color: var(--text-sub);
+}
+.page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.page-btn:hover:not(.active) { background: var(--primary-xlight); }
+
+
+#adminView, #stakeholderView { display: none; }
+#adminView.active, #stakeholderView.active { display: block; }
+
+.submission-tracker-card {
+  background: var(--card-bg); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); margin-bottom: 24px;
+}
+.tracker-summary {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px; margin-bottom: 18px;
+}
+.tracker-stat {
+  background: var(--surface); border-radius: 8px; padding: 12px 16px;
+  border-left: 3px solid var(--primary); text-align: center;
+}
+.tracker-stat.green { border-left-color: var(--green); }
+.tracker-stat.amber { border-left-color: var(--amber); }
+.tracker-stat-val { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+.tracker-stat.green .tracker-stat-val { color: var(--green); }
+.tracker-stat.amber .tracker-stat-val { color: var(--amber); }
+.tracker-stat-lbl { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-top: 2px; }
+
+
+.sub-progress-wrap { margin-bottom: 18px; }
+.sub-progress-label { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 6px; font-weight: 600; color: var(--text-sub); }
+.sub-progress-bar { height: 12px; background: #e0e0e0; border-radius: 6px; overflow: hidden; }
+.sub-progress-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--primary), var(--green-light)); transition: width 0.7s; }
+
+@media (max-width: 900px) {
+  .charts-grid { grid-template-columns: 1fr; }
+  .main { padding: 16px; }
+  header { padding: 14px 16px; }
+  .filters-bar { padding: 10px 16px; }
+  header h1 { font-size: 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Demand Aggregation Dashboard</span></h1>
+ </header>
+
+<div class="filters-bar">
+  <label class="file-label" for="csvFile"> Load CSV Data</label>
+  <input type="file" id="csvFile" accept=".csv">
+
+  <div class="filter-group">
+    <label>State/UT</label>
+    <select id="stateFilter"><option value="">All States/UTs</option></select>
+  </div>
+  <div class="filter-group">
+    <label>District</label>
+    <select id="districtFilter"><option value="">All Districts</option></select>
+  </div>
+  <div class="filter-group">
+    <label>Sector</label>
+    <select id="sectorFilter"><option value="">All Sectors</option></select>
+  </div>
+  <div class="filter-group">
+    <label>Stakeholder Type</label>
+    <select id="typeFilter"><option value="">All Types</option></select>
+  </div>
+  <div class="filter-group">
+    <label>Status</label>
+    <select id="statusFilter"><option value="">All</option><option value="Submitted">Submitted</option><option value="Pending">Pending</option></select>
+  </div>
+  <button class="btn btn-primary" onclick="applyFilters()">Apply</button>
+  <button class="btn btn-outline" onclick="resetFilters()">Reset</button>
+</div>
+
+<div class="main">
+
+  <div class="view-toggle">
+    <button class="view-btn active" onclick="switchView('stakeholder')">Stakeholder View</button>
+    <button class="view-btn" onclick="switchView('admin')">Admin / National View</button>
+  </div>
+
+ 
+  <div id="stakeholderView" class="active">
+
+    <div class="kpi-grid" id="shkpi"></div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="section-title">Demand by Sector</div>
+        <canvas id="sectorChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="section-title">Demand by State</div>
+        <canvas id="stateChart"></canvas>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div class="section-title" style="margin:0;border:none;">Stakeholder Submission Tracker</div>
+        <input type="text" id="tableSearch" placeholder="Search stakeholder / district…" style="border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:0.8rem;min-width:200px;">
+      </div>
+      <div style="overflow-x:auto;max-height:340px;overflow-y:auto;">
+        <table class="data-table" id="shTable">
+          <thead>
+            <tr>
+              <th>State</th><th>District</th><th>Stakeholder</th><th>Type</th><th>Sector</th>
+              <th>Total Demand</th><th>Submitted Demand</th><th>Submission Date</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="shTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="shPagination"></div>
+    </div>
+
+  </div>
+
+
+  <div id="adminView">
+
+    <div class="kpi-grid" id="adkpi"></div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="section-title">Demand by Stakeholder Type</div>
+        <canvas id="typeChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="section-title">Top 10 States by Demand</div>
+        <canvas id="stateBarChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Submission Tracker replaces Compliance Overview + Non-Compliance Flags -->
+    <div class="submission-tracker-card">
+      <div class="section-title">Submission Tracker</div>
+      <div class="tracker-summary" id="trackerSummary"></div>
+      <div class="sub-progress-wrap" id="trackerProgress"></div>
+    </div>
+
+    <!-- Submission Status Donut (full width, no placement chart) -->
+    <div class="chart-card full" style="margin-bottom:24px;max-height:320px;">
+      <div class="section-title">Submission Status Breakdown</div>
+      <canvas id="submissionDonut" style="max-height:240px;"></canvas>
+    </div>
+
+    <div class="table-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div class="section-title" style="margin:0;border:none;">National Submission Tracker</div>
+        <input type="text" id="adminTableSearch" placeholder="Search…" style="border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:0.8rem;min-width:200px;">
+      </div>
+      <div style="overflow-x:auto;max-height:380px;overflow-y:auto;">
+        <table class="data-table" id="adTable">
+          <thead>
+            <tr>
+              <th>State</th><th>District</th><th>Stakeholder</th><th>Type</th><th>Sector</th>
+              <th>Total Demand</th><th>Submitted Demand</th><th>Submission Date</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="adTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="adPagination"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+const SAMPLE_CSV = `State,District,Sector,Sub_Sector,Stakeholder,Stakeholder_Type,Total_Demand,Submitted_Demand,Candidates_Enrolled,Candidates_Trained,Candidates_Certified,Candidates_Placed,Status,Submission_Date
+Uttar Pradesh,Lucknow,Construction,Building Construction,UP SSDM,State Mission,18200,18200,15400,14200,12800,9600,Submitted,2026-04-01
+Uttar Pradesh,Kanpur,Apparel,Garments,CII,Industry Body,9800,9800,8200,7800,7100,5400,Submitted,2026-04-02
+Uttar Pradesh,Agra,Retail,General Retail,Min. of Rural Dev.,Central Ministry,12500,12500,10200,9800,8900,6700,Submitted,2026-04-01
+Uttar Pradesh,Varanasi,Healthcare,Allied Health,Construction SSC,Skill Council,7400,7400,6100,5800,5200,3900,Submitted,2026-04-03
+Uttar Pradesh,Meerut,Electronics,Consumer Electronics,L&T Construction,Industry Partner,6100,6100,5200,4900,4400,3300,Submitted,2026-04-02
+Rajasthan,Jaipur,Construction,Road Construction,Rajasthan SSDM,State Mission,14500,14500,12300,11400,10200,7700,Submitted,2026-04-04
+Rajasthan,Jodhpur,Logistics,Warehousing,FICCI,Industry Body,5600,0,0,0,0,0,Pending,
+Rajasthan,Udaipur,Apparel,Handicrafts,Sector SSC,Skill Council,4200,4200,3600,3400,3000,2200,Submitted,2026-04-05
+Rajasthan,Kota,Healthcare,Nursing,Min. of Skill Dev.,Central Ministry,3800,3800,3200,3000,2700,2000,Submitted,2026-04-04
+Bihar,Patna,Construction,Civil Works,Bihar SSDM,State Mission,11200,11200,9400,8700,7800,5800,Submitted,2026-04-06
+Bihar,Gaya,Apparel,Knitwear,CII Bihar,Industry Body,3400,0,0,0,0,0,Pending,
+Bihar,Muzaffarpur,Agriculture,Food Processing,NSDC,Industry Partner,2900,2900,2400,2200,1900,1400,Submitted,2026-04-07
+Bihar,Bhagalpur,Electronics,Repair & Maintenance,Electronics SSC,Skill Council,2100,2100,1800,1600,1400,1000,Submitted,2026-04-06
+Maharashtra,Mumbai,IT-ITeS,Software Development,Maharashtra SSDM,State Mission,16800,0,0,0,0,0,Pending,
+Maharashtra,Pune,Electronics,Manufacturing,NASSCOM,Industry Body,8900,8900,7500,7200,6500,4900,Submitted,2026-04-03
+Maharashtra,Nagpur,Construction,Infrastructure,L&T Construction,Industry Partner,7200,7200,6000,5600,5000,3700,Submitted,2026-04-04
+Maharashtra,Nashik,Apparel,Textile,Textile SSC,Skill Council,4500,4500,3800,3600,3200,2400,Submitted,2026-04-05
+Maharashtra,Aurangabad,Logistics,Transport,CII Maharashtra,Industry Body,3700,3700,3100,2900,2600,1900,Submitted,2026-04-06
+Madhya Pradesh,Bhopal,Construction,Plumbing,MP SSDM,State Mission,9600,9600,8100,7500,6700,5000,Submitted,2026-04-07
+Madhya Pradesh,Indore,Retail,E-Commerce,FICCI MP,Industry Body,5100,5100,4300,4100,3600,2700,Submitted,2026-04-08
+Madhya Pradesh,Gwalior,Healthcare,Pharmacy,Health SSC,Skill Council,3300,3300,2800,2600,2300,1700,Submitted,2026-04-07
+Madhya Pradesh,Jabalpur,Agriculture,Horticulture,NABARD,Central Ministry,2700,0,0,0,0,0,Pending,
+Gujarat,Ahmedabad,IT-ITeS,BPO,Gujarat SSDM,State Mission,13400,13400,11200,10600,9500,7100,Submitted,2026-04-03
+Gujarat,Surat,Apparel,Diamond Processing,CII Gujarat,Industry Body,7800,7800,6600,6200,5600,4200,Submitted,2026-04-04
+Gujarat,Vadodara,Construction,Electrical,Electronics SSC,Skill Council,5400,5400,4600,4300,3800,2900,Submitted,2026-04-05
+Gujarat,Rajkot,Logistics,Freight,Logistics SSC,Skill Council,3900,3900,3300,3100,2700,2000,Submitted,2026-04-06
+Tamil Nadu,Chennai,IT-ITeS,Software Testing,TN SSDM,State Mission,15600,15600,13100,12400,11100,8400,Submitted,2026-04-02
+Tamil Nadu,Coimbatore,Apparel,Spinning & Weaving,Textile SSC,Skill Council,6700,6700,5700,5300,4800,3600,Submitted,2026-04-03
+Tamil Nadu,Madurai,Construction,Masonry,CII TN,Industry Body,4800,4800,4000,3800,3400,2500,Submitted,2026-04-04
+Tamil Nadu,Trichy,Healthcare,GNM Nursing,Health SSC,Skill Council,3600,3600,3000,2800,2500,1900,Submitted,2026-04-05
+Telangana,Hyderabad,IT-ITeS,Cybersecurity,Telangana SSDM,State Mission,18200,18200,15300,14600,13100,9800,Submitted,2026-04-01
+Telangana,Warangal,Construction,Carpentry,L&T Construction,Industry Partner,4300,4300,3600,3400,3000,2200,Submitted,2026-04-02
+Telangana,Nizamabad,Agriculture,Agri-Produce,NABARD,Central Ministry,2600,2600,2200,2000,1800,1300,Submitted,2026-04-03
+Karnataka,Bangalore,IT-ITeS,AI & ML,Karnataka SSDM,State Mission,17400,17400,14600,13900,12500,9400,Submitted,2026-04-02
+Karnataka,Mysore,Apparel,Silk Weaving,Textile SSC,Skill Council,5200,5200,4400,4100,3700,2700,Submitted,2026-04-03
+Karnataka,Hubli,Logistics,Cold Chain,Logistics SSC,Skill Council,3100,3100,2600,2400,2100,1600,Submitted,2026-04-04
+Karnataka,Belgaum,Construction,Fabrication,CII Karnataka,Industry Body,4100,4100,3400,3200,2900,2100,Submitted,2026-04-05
+West Bengal,Kolkata,Construction,Scaffolding,WB SSDM,State Mission,10800,10800,9100,8500,7600,5700,Submitted,2026-04-05
+West Bengal,Howrah,Apparel,Handloom,Textile SSC,Skill Council,4900,4900,4100,3900,3500,2600,Submitted,2026-04-06
+West Bengal,Durgapur,Electronics,Solar Energy,NSDC,Industry Partner,3200,0,0,0,0,0,Pending,
+West Bengal,Siliguri,Logistics,Last Mile Delivery,CII WB,Industry Body,2800,2800,2300,2100,1900,1400,Submitted,2026-04-07
+Andhra Pradesh,Vijayawada,IT-ITeS,Data Analytics,AP SSDM,State Mission,12300,12300,10300,9800,8800,6600,Submitted,2026-04-04
+Andhra Pradesh,Visakhapatnam,Construction,Marine,CII AP,Industry Body,5800,5800,4900,4600,4100,3100,Submitted,2026-04-05
+Andhra Pradesh,Tirupati,Healthcare,Physiotherapy,Health SSC,Skill Council,3400,3400,2900,2700,2400,1800,Submitted,2026-04-06
+Punjab,Chandigarh,Construction,Painting,Punjab SSDM,State Mission,8900,8900,7500,7100,6400,4800,Submitted,2026-04-06
+Punjab,Ludhiana,Apparel,Knitting,Textile SSC,Skill Council,5700,5700,4800,4500,4000,3000,Submitted,2026-04-07
+Punjab,Amritsar,Retail,Tourism,CII Punjab,Industry Body,3500,0,0,0,0,0,Pending,
+Haryana,Gurgaon,IT-ITeS,Digital Marketing,Haryana SSDM,State Mission,11200,11200,9400,8900,8000,6000,Submitted,2026-04-03
+Haryana,Faridabad,Construction,Welding,L&T Construction,Industry Partner,4600,4600,3900,3600,3200,2400,Submitted,2026-04-04
+Haryana,Hisar,Agriculture,Dairy Farming,NABARD,Central Ministry,2300,2300,1900,1800,1600,1200,Submitted,2026-04-05
+Rajasthan,Bikaner,Retail,Handicraft Retail,FICCI,Industry Body,2800,2800,2400,2200,2000,1500,Submitted,2026-04-08`;
+
+
+let allData = [];
+let filtered = [];
+let currentView = 'stakeholder';
+let shPage = 1, adPage = 1;
+const PAGE_SIZE = 12;
+let charts = {};
+
+
+const BLUES  = ['#1565a0','#1e88e5','#42a5f5','#4a90c4','#0d47a1','#1976d2','#2196f3','#64b5f6','#0288d1','#0097a7'];
+const GREENS = ['#2e7d32','#43a047','#66bb6a','#00695c','#00897b','#26a69a','#4caf50','#81c784','#388e3c','#1b5e20'];
+const MIX    = ['#1565a0','#2e7d32','#1e88e5','#43a047','#42a5f5','#66bb6a','#0d47a1','#00695c','#1976d2','#00897b'];
+
+
+window.addEventListener('DOMContentLoaded', () => {
+  const parsed = Papa.parse(SAMPLE_CSV.trim(), { header: true, skipEmptyLines: true, dynamicTyping: true });
+  ingestData(parsed.data);
+  document.getElementById('csvFile').addEventListener('change', handleCSV);
+  document.getElementById('tableSearch').addEventListener('input', () => { shPage = 1; renderShTable(); });
+  document.getElementById('adminTableSearch').addEventListener('input', () => { adPage = 1; renderAdTable(); });
+});
+
+function handleCSV(e) {
+  const f = e.target.files[0]; if (!f) return;
+  Papa.parse(f, { header: true, skipEmptyLines: true, dynamicTyping: true, complete: r => ingestData(r.data) });
+}
+
+function ingestData(data) {
+  allData = data.map(r => ({
+    ...r,
+    Total_Demand:       +r.Total_Demand       || 0,
+    Submitted_Demand:   +r.Submitted_Demand   || 0,
+    Candidates_Enrolled: +r.Candidates_Enrolled || 0,
+    Candidates_Trained:  +r.Candidates_Trained  || 0,
+    Candidates_Certified:+r.Candidates_Certified|| 0,
+    Candidates_Placed:  +r.Candidates_Placed   || 0,
+  }));
+  buildFilterOptions();
+  filtered = [...allData];
+  renderAll();
+}
+
+
+function buildFilterOptions() {
+  populateSelect('stateFilter',  [...new Set(allData.map(r => r.State))].sort());
+  populateSelect('sectorFilter', [...new Set(allData.map(r => r.Sector))].sort());
+  populateSelect('typeFilter',   [...new Set(allData.map(r => r.Stakeholder_Type))].sort());
+  updateDistrictOptions();
+  document.getElementById('stateFilter').addEventListener('change', updateDistrictOptions);
+}
+
+function updateDistrictOptions() {
+  const st = document.getElementById('stateFilter').value;
+  const districts = [...new Set(allData.filter(r => !st || r.State === st).map(r => r.District))].sort();
+  populateSelect('districtFilter', districts);
+}
+
+function populateSelect(id, vals) {
+  const el = document.getElementById(id);
+  const first = el.options[0].text;
+  el.innerHTML = `<option value="">${first}</option>`;
+  vals.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; el.appendChild(o); });
+}
+
+function applyFilters() {
+  const st = v('stateFilter'), di = v('districtFilter'), se = v('sectorFilter'), ty = v('typeFilter'), su = v('statusFilter');
+  filtered = allData.filter(r =>
+    (!st || r.State === st) && (!di || r.District === di) &&
+    (!se || r.Sector === se) && (!ty || r.Stakeholder_Type === ty) && (!su || r.Status === su)
+  );
+  shPage = 1; adPage = 1;
+  renderAll();
+}
+
+function resetFilters() {
+  ['stateFilter','districtFilter','sectorFilter','typeFilter','statusFilter'].forEach(id => document.getElementById(id).value = '');
+  updateDistrictOptions();
+  filtered = [...allData]; shPage = 1; adPage = 1;
+  renderAll();
+}
+
+function v(id) { return document.getElementById(id).value; }
+
+
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.view-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&view==='stakeholder')||(i===1&&view==='admin')));
+  document.getElementById('stakeholderView').classList.toggle('active', view === 'stakeholder');
+  document.getElementById('adminView').classList.toggle('active', view === 'admin');
+  renderAll();
+}
+
+
+function renderAll() {
+  if (currentView === 'stakeholder') {
+    renderShKPIs(); renderSectorChart(); renderStateChart(); renderShTable();
+  } else {
+    renderAdKPIs(); renderTypeChart(); renderStateBarChart();
+    renderSubmissionTracker(); renderSubmissionDonut(); renderAdTable();
+  }
+}
+
+
+const sum = (arr, key) => arr.reduce((a, r) => a + (r[key] || 0), 0);
+const fmt = n => n >= 100000 ? (n/100000).toFixed(2)+' L' : n >= 1000 ? (n/1000).toFixed(1)+'K' : n;
+
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function mkChart(id, type, data, opts = {}) {
+  destroyChart(id);
+  const ctx = document.getElementById(id).getContext('2d');
+  charts[id] = new Chart(ctx, { type, data, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 11, family: "'DM Sans'" }, boxWidth: 12 } }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label || ctx.label}: ${Number(ctx.raw).toLocaleString('en-IN')}` } } }, ...opts } });
+}
+
+
+function renderShKPIs() {
+  const d = filtered;
+  const totalDemand  = sum(d, 'Total_Demand');
+  const subDemand    = sum(d, 'Submitted_Demand');
+  const submitted    = d.filter(r => r.Status === 'Submitted').length;
+  const pending      = d.filter(r => r.Status === 'Pending').length;
+  const states       = new Set(d.map(r => r.State)).size;
+  const sectors      = new Set(d.map(r => r.Sector)).size;
+  const subRate      = totalDemand > 0 ? ((subDemand/totalDemand)*100).toFixed(1) : 0;
+
+  document.getElementById('shkpi').innerHTML = `
+    ${kpiCard('Total Demand', fmt(totalDemand), 'Aggregated demand', '')}
+    ${kpiCard('Submitted Demand', fmt(subDemand), `${subRate}% of total`, 'green')}
+    ${kpiCard('States Covered', states, 'Active states/UTs', '')}
+    ${kpiCard('Sectors', sectors, 'Active sectors', '')}
+    ${kpiCard('Submitted', submitted, 'Demand forms received', 'green')}
+    ${kpiCard('Pending', pending, 'Submissions due', 'amber')}
+  `;
+}
+
+function kpiCard(label, val, sub, type) {
+  return `<div class="kpi-card ${type}"><div class="kpi-label">${label}</div><div class="kpi-value">${val}</div><div class="kpi-sub">${sub}</div></div>`;
+}
+
+function renderSectorChart() {
+  const agg = {}; filtered.forEach(r => { agg[r.Sector] = (agg[r.Sector]||0) + r.Total_Demand; });
+  const sorted = Object.entries(agg).sort((a,b)=>b[1]-a[1]);
+  mkChart('sectorChart','bar',{ labels: sorted.map(x=>x[0]), datasets:[{ label:'Demand', data: sorted.map(x=>x[1]), backgroundColor: BLUES, borderRadius: 5 }] },
+    { scales:{ y:{ ticks:{ callback: v => fmt(v), font:{size:10} }, grid:{color:'#e8f0f8'} }, x:{ ticks:{font:{size:10}}, grid:{display:false} } }, plugins:{legend:{display:false}} });
+}
+
+
+function renderStateChart() {
+  const agg = {}; filtered.forEach(r => { agg[r.State] = (agg[r.State]||0) + r.Total_Demand; });
+  const sorted = Object.entries(agg).sort((a,b)=>b[1]-a[1]);
+  const top5 = sorted.slice(0,5); const others = sorted.slice(5).reduce((a,x)=>a+x[1],0);
+  const labels = [...top5.map(x=>x[0]), ...(others>0?['Others']:[])];
+  const data   = [...top5.map(x=>x[1]), ...(others>0?[others]:[])];
+  mkChart('stateChart','doughnut',{ labels, datasets:[{ data, backgroundColor:[...BLUES.slice(0,5),...(others>0?['#b0bec5']:[])] }] },
+    { cutout:'60%', plugins:{legend:{position:'right',labels:{font:{size:10}}}} });
+}
+
+
+function renderShTable() {
+  const q = document.getElementById('tableSearch').value.toLowerCase();
+  const rows = filtered.filter(r => !q || [r.Stakeholder,r.District,r.State,r.Sector].some(x=>(x||'').toLowerCase().includes(q)));
+  const total = rows.length, pages = Math.max(1, Math.ceil(total/PAGE_SIZE));
+  shPage = Math.min(shPage, pages);
+  const slice = rows.slice((shPage-1)*PAGE_SIZE, shPage*PAGE_SIZE);
+  document.getElementById('shTableBody').innerHTML = slice.map(r => `
+    <tr>
+      <td>${r.State||''}</td><td>${r.District||''}</td><td>${r.Stakeholder||''}</td>
+      <td>${r.Stakeholder_Type||''}</td><td>${r.Sector||''}</td>
+      <td>${(r.Total_Demand||0).toLocaleString('en-IN')}</td>
+      <td>${(r.Submitted_Demand||0).toLocaleString('en-IN')}</td>
+      <td>${r.Submission_Date||'—'}</td>
+      <td><span class="badge ${r.Status==='Submitted'?'badge-green':'badge-amber'}">${r.Status||''}</span></td>
+    </tr>`).join('');
+  renderPagination('shPagination', pages, shPage, p => { shPage = p; renderShTable(); });
+}
+
+
+function renderAdKPIs() {
+  const d = filtered;
+  const aggDemand  = sum(d,'Total_Demand');
+  const subDemand  = sum(d,'Submitted_Demand');
+  const submitted  = d.filter(r=>r.Status==='Submitted').length;
+  const pending    = d.filter(r=>r.Status==='Pending').length;
+  const total      = d.length;
+  const subRate    = total > 0 ? ((submitted/total)*100).toFixed(1) : 0;
+  const stakeholders = new Set(d.map(r=>r.Stakeholder)).size;
+  const states     = new Set(d.map(r=>r.State)).size;
+
+  document.getElementById('adkpi').innerHTML = `
+    ${kpiCard('Aggregated Demand', fmt(aggDemand), 'Total national demand', '')}
+    ${kpiCard('Submitted Demand', fmt(subDemand), 'Demand received', 'green')}
+    ${kpiCard('Stakeholders', stakeholders, 'Onboarded', '')}
+    ${kpiCard('States', states, 'States/UTs active', '')}
+    ${kpiCard('Submitted', submitted, `${subRate}% submission rate`, 'green')}
+    ${kpiCard('Pending', pending, 'Submission due', 'amber')}
+  `;
+}
+
+
+function renderTypeChart() {
+  const agg = {}; filtered.forEach(r => { agg[r.Stakeholder_Type] = (agg[r.Stakeholder_Type]||0) + r.Total_Demand; });
+  const sorted = Object.entries(agg).sort((a,b)=>b[1]-a[1]);
+  mkChart('typeChart','bar',{ labels: sorted.map(x=>x[0]), datasets:[{ label:'Demand', data:sorted.map(x=>x[1]), backgroundColor:MIX, borderRadius:5 }] },
+    { indexAxis:'y', scales:{ x:{ ticks:{callback:v=>fmt(v),font:{size:10}}, grid:{color:'#e8f0f8'} }, y:{ ticks:{font:{size:10}}, grid:{display:false} } }, plugins:{legend:{display:false}} });
+}
+
+
+function renderStateBarChart() {
+  const agg = {}; filtered.forEach(r => { agg[r.State] = (agg[r.State]||0) + r.Total_Demand; });
+  const sorted = Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  mkChart('stateBarChart','bar',{ labels:sorted.map(x=>x[0]), datasets:[{ label:'Demand', data:sorted.map(x=>x[1]), backgroundColor:BLUES, borderRadius:5 }] },
+    { scales:{ y:{ ticks:{callback:v=>fmt(v),font:{size:10}}, grid:{color:'#e8f0f8'} }, x:{ ticks:{font:{size:9},maxRotation:30}, grid:{display:false} } }, plugins:{legend:{display:false}} });
+}
+
+
+function renderSubmissionTracker() {
+  const d = filtered;
+  const total     = d.length;
+  const submitted = d.filter(r => r.Status === 'Submitted').length;
+  const pending   = d.filter(r => r.Status === 'Pending').length;
+  const subPct    = total > 0 ? Math.round((submitted/total)*100) : 0;
+
+  // By state
+  const stateStats = {};
+  d.forEach(r => {
+    if (!stateStats[r.State]) stateStats[r.State] = {total:0,sub:0};
+    stateStats[r.State].total++;
+    if (r.Status === 'Submitted') stateStats[r.State].sub++;
+  });
+  const stateCount  = Object.keys(stateStats).length;
+  const fullSub     = Object.values(stateStats).filter(s => s.sub === s.total).length;
+  const partialSub  = Object.values(stateStats).filter(s => s.sub > 0 && s.sub < s.total).length;
+  const noSub       = Object.values(stateStats).filter(s => s.sub === 0).length;
+
+  document.getElementById('trackerSummary').innerHTML = `
+    <div class="tracker-stat">
+      <div class="tracker-stat-val">${total}</div>
+      <div class="tracker-stat-lbl">Total Entries</div>
+    </div>
+    <div class="tracker-stat green">
+      <div class="tracker-stat-val">${submitted}</div>
+      <div class="tracker-stat-lbl">Submitted</div>
+    </div>
+    <div class="tracker-stat amber">
+      <div class="tracker-stat-val">${pending}</div>
+      <div class="tracker-stat-lbl">Pending</div>
+    </div>
+    <div class="tracker-stat">
+      <div class="tracker-stat-val">${subPct}%</div>
+      <div class="tracker-stat-lbl">Submission Rate</div>
+    </div>
+    <div class="tracker-stat green">
+      <div class="tracker-stat-val">${fullSub}</div>
+      <div class="tracker-stat-lbl">States Fully Submitted</div>
+    </div>
+    <div class="tracker-stat amber">
+      <div class="tracker-stat-val">${partialSub}</div>
+      <div class="tracker-stat-lbl">States Partially Submitted</div>
+    </div>
+    <div class="tracker-stat" style="border-left-color:#c62828;">
+      <div class="tracker-stat-val" style="color:#c62828;">${noSub}</div>
+      <div class="tracker-stat-lbl">States Not Submitted</div>
+    </div>
+  `;
+
+  document.getElementById('trackerProgress').innerHTML = `
+    <div class="sub-progress-label">
+      <span>Overall Submission Progress</span>
+      <span style="color:var(--primary);font-weight:700;">${submitted} / ${total} entries · ${subPct}%</span>
+    </div>
+    <div class="sub-progress-bar">
+      <div class="sub-progress-fill" style="width:${subPct}%"></div>
+    </div>
+  `;
+}
+
+
+function renderSubmissionDonut() {
+  const sub = filtered.filter(r=>r.Status==='Submitted').length, pend = filtered.filter(r=>r.Status==='Pending').length;
+  mkChart('submissionDonut','doughnut',{
+    labels:['Submitted','Pending'],
+    datasets:[{ data:[sub,pend], backgroundColor:['#2e7d32','#e65100'] }]
+  },{ cutout:'60%', plugins:{legend:{position:'bottom',labels:{font:{size:11}}}} });
+}
+
+
+function renderAdTable() {
+  const q = document.getElementById('adminTableSearch').value.toLowerCase();
+  const rows = filtered.filter(r => !q || [r.Stakeholder,r.District,r.State].some(x=>(x||'').toLowerCase().includes(q)));
+  const total = rows.length, pages = Math.max(1, Math.ceil(total/PAGE_SIZE));
+  adPage = Math.min(adPage, pages);
+  const slice = rows.slice((adPage-1)*PAGE_SIZE, adPage*PAGE_SIZE);
+  document.getElementById('adTableBody').innerHTML = slice.map(r => `<tr>
+      <td>${r.State||''}</td><td>${r.District||''}</td><td>${r.Stakeholder||''}</td>
+      <td>${r.Stakeholder_Type||''}</td><td>${r.Sector||''}</td>
+      <td>${(r.Total_Demand||0).toLocaleString('en-IN')}</td>
+      <td>${(r.Submitted_Demand||0).toLocaleString('en-IN')}</td>
+      <td>${r.Submission_Date||'—'}</td>
+      <td><span class="badge ${r.Status==='Submitted'?'badge-green':'badge-amber'}">${r.Status||''}</span></td>
+    </tr>`).join('');
+  renderPagination('adPagination', pages, adPage, p => { adPage = p; renderAdTable(); });
+}
+
+
+function renderPagination(containerId, total, current, cb) {
+  const el = document.getElementById(containerId);
+  if (total <= 1) { el.innerHTML = ''; return; }
+  let html = '';
+  for (let i = 1; i <= total; i++) html += `<button class="page-btn${i===current?' active':''}" onclick="(${cb})(${i})">${i}</button>`;
+  el.innerHTML = html;
+}
+</script>
+</body>
+</html>
